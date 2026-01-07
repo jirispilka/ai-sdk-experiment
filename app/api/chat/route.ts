@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     "You are a helpful assistant that can answer questions and help with tasks.";
 
   console.info("[mcp] Connecting to MCP server for chat.");
+  // we need to check whether AI-SDK support all features!
   const client = await createMCPClient({
     transport: {
       type: "http",
