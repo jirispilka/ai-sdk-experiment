@@ -36,7 +36,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { getToolName, isToolUIPart, type ToolUIPart } from 'ai';
 import { useChat } from '@ai-sdk/react';
-import { CopyIcon, GlobeIcon, RefreshCcwIcon, WrenchIcon } from 'lucide-react';
+import { CopyIcon, RefreshCcwIcon, WrenchIcon } from 'lucide-react';
 import {
   Source,
   Sources,
@@ -70,6 +70,50 @@ const models = [
     value: 'openai/gpt-4o',
   },
   {
+    name: 'GPT-5.2 Pro',
+    value: 'openai/gpt-5.2-pro',
+  },
+  {
+    name: 'GPT-5.2',
+    value: 'openai/gpt-5.2',
+  },
+  {
+    name: 'GPT-5.1',
+    value: 'openai/gpt-5.1',
+  },
+  {
+    name: 'GPT-5-mini',
+    value: 'openai/gpt-5-mini',
+  },
+  {
+    name: 'GPT-5-nano',
+    value: 'openai/gpt-5-nano',
+  },
+  {
+    name: 'GPT-5-chat',
+    value: 'openai/gpt-5-chat',
+  },
+  {
+    name: 'GPT-4.1',
+    value: 'openai/gpt-4.1',
+  },
+  {
+    name: 'GPT-4.1 mini',
+    value: 'openai/gpt-4.1-mini',
+  },
+  {
+    name: 'GPT-4.1 nano',
+    value: 'openai/gpt-4.1-nano',
+  },
+  {
+    name: 'GPT-OSS-120B',
+    value: 'openai/gpt-oss-120b',
+  },
+  {
+    name: 'GPT-OSS-20B',
+    value: 'openai/gpt-oss-20b',
+  },
+  {
     name: 'Deepseek R1',
     value: 'deepseek/deepseek-r1',
   },
@@ -78,11 +122,7 @@ const models = [
 type ToolSummary = {
   name: string;
   title?: string;
-  description?: string;
-  destructiveHint?: boolean;
-  readOnlyHint?: boolean;
-  idempotentHint?: boolean;
-  openWorldHint?: boolean;
+  iconUrl?: string;
 };
 
 const TOOL_PREFERENCES_KEY = 'ai-chatbot-tool-preferences';
@@ -90,8 +130,7 @@ const TOOL_PREFERENCES_KEY = 'ai-chatbot-tool-preferences';
 const ChatBotDemo = () => {
   const [input, setInput] = useState('');
   const [model, setModel] = useState<string>(models[0].value);
-  const [webSearch, setWebSearch] = useState(false);
-  const [tools, setTools] = useState<ToolSummary[]>([]);
+  const [tools, setTools] = useState<Record<string, ToolSummary>>({});
   const [enabledTools, setEnabledTools] = useState<Record<string, boolean>>({});
   const { messages, sendMessage, status, regenerate } = useChat();
 
@@ -109,7 +148,10 @@ const ChatBotDemo = () => {
         if (!active) {
           return;
         }
-        setTools(toolList);
+        const toolMap = Object.fromEntries(
+          toolList.map((tool) => [tool.name, tool])
+        );
+        setTools(toolMap);
 
         const defaults = Object.fromEntries(
           toolList.map((tool) => [tool.name, true])
@@ -121,7 +163,7 @@ const ChatBotDemo = () => {
         const stored = storedRaw ? JSON.parse(storedRaw) : {};
         const merged = { ...defaults, ...stored };
         const filtered = Object.fromEntries(
-          Object.entries(merged).filter(([name]) => name in defaults)
+          Object.entries(merged).filter(([name]) => name in toolMap)
         );
         setEnabledTools(filtered);
       } catch {
@@ -158,6 +200,7 @@ const ChatBotDemo = () => {
   );
 
   const enabledCount = enabledToolNames.length;
+  const toolMetaByName = useMemo(() => tools, [tools]);
 
   const handleSubmit = (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
@@ -165,6 +208,7 @@ const ChatBotDemo = () => {
     if (!(hasText || hasAttachments)) {
       return;
     }
+    const enabledToolKeys = Object.keys(enabledTools);
     sendMessage(
         {
           text: message.text || 'Sent with attachments',
@@ -173,8 +217,9 @@ const ChatBotDemo = () => {
         {
           body: {
             model: model,
-            webSearch: webSearch,
-            enabledTools: enabledToolNames,
+            ...(enabledToolKeys.length > 0
+              ? { enabledTools: enabledToolNames }
+              : {}),
           },
         },
     );
@@ -210,7 +255,15 @@ const ChatBotDemo = () => {
                     {message.parts.map((part, i) => {
                       if (isToolUIPart(part)) {
                         const toolName = getToolName(part);
-                        const toolTitle = part.title ?? toolName;
+                        const meta = toolMetaByName[toolName];
+                        const toolTitle = meta?.title ?? part.title ?? toolName;
+                        const toolIcon = meta?.iconUrl ? (
+                          <img
+                            src={meta.iconUrl}
+                            alt={toolTitle}
+                            className="size-4 rounded-sm"
+                          />
+                        ) : undefined;
                         const hasInput = part.input !== undefined;
                         const output =
                           'output' in part ? part.output : undefined;
@@ -226,6 +279,7 @@ const ChatBotDemo = () => {
                               title={toolTitle}
                               type={part.type as ToolUIPart['type']}
                               state={part.state}
+                              icon={toolIcon}
                             />
                             <ToolContent>
                               {hasInput && <ToolInput input={part.input} />}
@@ -310,19 +364,19 @@ const ChatBotDemo = () => {
                     <PromptInputButton variant="ghost">
                       <WrenchIcon size={16} />
                       <span>
-                        Tools{tools.length > 0 ? ` (${enabledCount})` : ''}
+                        Tools{Object.keys(tools).length > 0 ? ` (${enabledCount})` : ''}
                       </span>
                     </PromptInputButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
                     <DropdownMenuLabel>Tools</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    {tools.length === 0 && (
+                    {Object.keys(tools).length === 0 && (
                       <DropdownMenuLabel className="text-muted-foreground">
                         No tools available
                       </DropdownMenuLabel>
                     )}
-                    {tools.map((tool) => {
+                    {Object.values(tools).map((tool) => {
                       const checked = enabledTools[tool.name] ?? false;
                       return (
                         <DropdownMenuCheckboxItem
@@ -334,21 +388,16 @@ const ChatBotDemo = () => {
                               [tool.name]: Boolean(value),
                             }));
                           }}
+                          onSelect={(event) => {
+                            event.preventDefault();
+                          }}
                         >
                           {tool.title ?? tool.name}
-                          {tool.destructiveHint ? ' (blocked)' : ''}
                         </DropdownMenuCheckboxItem>
                       );
                     })}
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <PromptInputButton
-                    variant={webSearch ? 'default' : 'ghost'}
-                    onClick={() => setWebSearch(!webSearch)}
-                >
-                  <GlobeIcon size={16} />
-                  <span>Search</span>
-                </PromptInputButton>
                 <PromptInputSelect
                     onValueChange={(value) => {
                       setModel(value);
