@@ -70,10 +70,6 @@ const models = [
     value: 'openai/gpt-4o',
   },
   {
-    name: 'GPT-5.2 Pro',
-    value: 'openai/gpt-5.2-pro',
-  },
-  {
     name: 'GPT-5.2',
     value: 'openai/gpt-5.2',
   },
@@ -86,14 +82,6 @@ const models = [
     value: 'openai/gpt-5-mini',
   },
   {
-    name: 'GPT-5-nano',
-    value: 'openai/gpt-5-nano',
-  },
-  {
-    name: 'GPT-5-chat',
-    value: 'openai/gpt-5-chat',
-  },
-  {
     name: 'GPT-4.1',
     value: 'openai/gpt-4.1',
   },
@@ -101,28 +89,11 @@ const models = [
     name: 'GPT-4.1 mini',
     value: 'openai/gpt-4.1-mini',
   },
-  {
-    name: 'GPT-4.1 nano',
-    value: 'openai/gpt-4.1-nano',
-  },
-  {
-    name: 'GPT-OSS-120B',
-    value: 'openai/gpt-oss-120b',
-  },
-  {
-    name: 'GPT-OSS-20B',
-    value: 'openai/gpt-oss-20b',
-  },
-  {
-    name: 'Deepseek R1',
-    value: 'deepseek/deepseek-r1',
-  },
 ];
 
 type ToolSummary = {
   name: string;
   title?: string;
-  iconUrl?: string;
 };
 
 const TOOL_PREFERENCES_KEY = 'ai-chatbot-tool-preferences';
@@ -257,13 +228,6 @@ const ChatBotDemo = () => {
                         const toolName = getToolName(part);
                         const meta = toolMetaByName[toolName];
                         const toolTitle = meta?.title ?? part.title ?? toolName;
-                        const toolIcon = meta?.iconUrl ? (
-                          <img
-                            src={meta.iconUrl}
-                            alt={toolTitle}
-                            className="size-4 rounded-sm"
-                          />
-                        ) : undefined;
                         const hasInput = part.input !== undefined;
                         const output =
                           'output' in part ? part.output : undefined;
@@ -279,7 +243,6 @@ const ChatBotDemo = () => {
                               title={toolTitle}
                               type={part.type as ToolUIPart['type']}
                               state={part.state}
-                              icon={toolIcon}
                             />
                             <ToolContent>
                               {hasInput && <ToolInput input={part.input} />}

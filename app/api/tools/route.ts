@@ -4,14 +4,11 @@ const MCP_SERVER_URL = "https://mcp.apify.com";
 
 type McpToolAnnotations = {
   title?: string;
-  icon?: string;
-  iconUrl?: string;
 };
 
 type McpToolListItem = {
   name: string;
   annotations?: McpToolAnnotations;
-  _meta?: Record<string, unknown>;
 };
 
 type McpListToolsResult = {
@@ -44,23 +41,10 @@ export async function GET() {
     }).listTools();
     console.info(`[mcp] Loaded ${tools.length} MCP tools.`);
 
-    const normalized = tools.map((tool) => {
-      const metaIcon =
-        typeof tool._meta === "object" && tool._meta
-          ? (tool._meta as Record<string, unknown>).icon ??
-            (tool._meta as Record<string, unknown>).iconUrl
-          : undefined;
-      const icon =
-        tool.annotations?.icon ??
-        tool.annotations?.iconUrl ??
-        (typeof metaIcon === "string" ? metaIcon : undefined);
-
-      return {
-        name: tool.name,
-        title: tool.annotations?.title ?? tool.name,
-        iconUrl: typeof icon === "string" ? icon : undefined,
-      };
-    });
+    const normalized = tools.map((tool) => ({
+      name: tool.name,
+      title: tool.annotations?.title ?? tool.name,
+    }));
 
     return new Response(JSON.stringify({ tools: normalized }), {
       status: 200,
