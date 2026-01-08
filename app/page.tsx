@@ -35,6 +35,7 @@ import {
 } from '@/components/ai-elements/prompt-input';
 import { useEffect, useMemo, useState } from 'react';
 import { getToolName, isToolUIPart, type ToolUIPart } from 'ai';
+import { DefaultChatTransport } from 'ai';
 import { useChat } from '@ai-sdk/react';
 import { CopyIcon, RefreshCcwIcon, WrenchIcon } from 'lucide-react';
 import {
@@ -103,7 +104,13 @@ const ChatBotDemo = () => {
   const [model, setModel] = useState<string>(models[0].value);
   const [tools, setTools] = useState<Record<string, ToolSummary>>({});
   const [enabledTools, setEnabledTools] = useState<Record<string, boolean>>({});
-  const { messages, sendMessage, status, regenerate } = useChat();
+  const chatTransport = useMemo(
+    () => new DefaultChatTransport({ api: '/chat' }),
+    []
+  );
+  const { messages, sendMessage, status, regenerate } = useChat({
+    transport: chatTransport,
+  });
 
   useEffect(() => {
     let active = true;

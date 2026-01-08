@@ -1,3 +1,4 @@
+import { jsonSchema } from 'ai';
 import type { JSONValue, ToolSet } from 'ai';
 import type { ToolResultOutput } from '@ai-sdk/provider-utils';
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -123,7 +124,7 @@ export const buildMcpToolSet = ({
     .map((tool) => {
       const toolEntry = {
         description: tool.description,
-        inputSchema: getInputSchema(tool as McpToolDescriptor) as unknown,
+        inputSchema: jsonSchema(getInputSchema(tool as McpToolDescriptor)),
         execute: async (args: Record<string, unknown>) => {
           const options = timeoutMs ? { timeout: timeoutMs } : undefined;
           const result = await client.callTool(

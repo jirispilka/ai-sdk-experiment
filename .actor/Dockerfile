@@ -7,7 +7,7 @@ RUN npm install --include=dev --audit=false
 
 # Copy source and build
 COPY . ./
-RUN npm run build
+RUN npm run build && npm run build:actor
 
 # Runtime image
 FROM apify/actor-node:20
@@ -26,8 +26,9 @@ RUN npm --quiet set progress=false \
 COPY --from=builder /usr/src/app/.next ./.next
 COPY --from=builder /usr/src/app/public ./public
 COPY --from=builder /usr/src/app/next.config.ts ./next.config.ts
+COPY --from=builder /usr/src/app/dist-actor ./dist-actor
 COPY --from=builder /usr/src/app/package.json ./package.json
 
 COPY . ./
 
-CMD ["bash", "-c", "node node_modules/next/dist/bin/next start -p ${ACTOR_WEB_SERVER_PORT:-3000} -H 0.0.0.0"]
+CMD ["node", "dist-actor/main.js"]

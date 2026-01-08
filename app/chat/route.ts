@@ -92,7 +92,9 @@ export async function POST(req: Request) {
       onError: async (error) => {
         console.error(
           '[mcp] AI SDK chat error',
-          error instanceof Error ? error.message : String(error)
+          error instanceof Error
+            ? { message: error.message, stack: error.stack }
+            : { error }
         );
       },
     });
@@ -102,7 +104,11 @@ export async function POST(req: Request) {
       sendReasoning: true,
     });
   } catch (error) {
-    console.error('[mcp] MCP chat request failed.', error);
+    console.error('[mcp] MCP chat request failed.', {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     return new Response(
       error instanceof Error ? error.message : 'MCP chat request failed.',
       { status: 500 }

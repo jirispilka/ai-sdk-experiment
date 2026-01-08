@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "NEXT_DISABLE_TURBOPACK=1 NEXT_FONT_GOOGLE_MOCKED=1 next build",
-    "start": "next start",
+    "build:actor": "tsc -p tsconfig.actor.json",
+    "start:with-build": "npm run build && npm run build:actor && node dist-actor/main.js",
+    "start": "node dist-actor/main.js",
+    "start:next": "next start",
     "lint": "eslint"
   },
   "dependencies": {

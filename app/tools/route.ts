@@ -10,7 +10,7 @@ export async function GET() {
     const hasAuthHeader =
       Boolean(headers?.Authorization) || Boolean(headers?.authorization);
     if (!process.env.APIFY_TOKEN && !hasAuthHeader) {
-      console.warn('[mcp] Missing APIFY_TOKEN for /api/tools.');
+      console.warn('[mcp] Missing APIFY_TOKEN for /tools.');
       return new Response(
         JSON.stringify({ error: 'Missing APIFY_TOKEN.', tools: [] }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
