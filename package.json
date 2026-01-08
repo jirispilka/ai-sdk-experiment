@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "NEXT_DISABLE_TURBOPACK=1 NEXT_FONT_GOOGLE_MOCKED=1 next build",
+    "dev": "next dev --webpack",
+    "build": "NEXT_FONT_GOOGLE_MOCKED=1 next build --webpack",
     "build:actor": "tsc -p tsconfig.actor.json",
     "start:with-build": "npm run build && npm run build:actor && node dist-actor/main.js",
     "start": "node dist-actor/main.js",

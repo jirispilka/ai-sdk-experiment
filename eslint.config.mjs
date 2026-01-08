@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
   ]),
   {
-    files: ["components/ai-elements/**/*.{ts,tsx}"],
+    files: ["src/components/ai-elements/**/*.{ts,tsx}"],
     linterOptions: {
       reportUnusedDisableDirectives: "off",
     },
