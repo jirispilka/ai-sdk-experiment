@@ -12,7 +12,7 @@
     "mcpUrl": {
       "title": "MCP Server URL",
       "type": "string",
-      "description": "URL of the MCP Server for updates. Use `SSEClientTransport` if the URL ends with `/sse`; otherwise, use `HttpStreamableClientTransport`.",
+      "description": "URL of the MCP Server for updates. Uses Streamable HTTP transport.",
       "editor": "textfield",
       "default": "https://mcp.apify.com",
       "prefill": "https://mcp.apify.com"
@@ -20,11 +20,10 @@
     "mcpTransportType": {
       "title": "MCP transport type specification",
       "type": "string",
-      "description": "Override the MCP transport layer if required. Use `SSEClientTransport` for Server Sent Events (2024-11-05) or `HttpStreamableClientTransport` for Streamable HTTP (2025-03-26).",
-      "enum": ["http", "sse", "http-streamable-json-response"],
+      "description": "Override the MCP transport layer if required. Streamable HTTP is supported.",
+      "enum": ["http", "http-streamable-json-response"],
       "enumTitles": [
         "Streamable HTTP (2025-03-26)",
-        "SSE (Server Sent Events, 2024-11-05)",
         "Deprecated"
       ],
       "default": "http"

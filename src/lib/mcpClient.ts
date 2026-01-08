@@ -1,5 +1,4 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import {
   LoggingMessageNotificationSchema,
@@ -50,28 +49,12 @@ const createClient = async (
     { capabilities: {} }
   );
 
-  let transport;
-  if (settings.mcpTransportType === 'sse') {
-    type EventSourceInitWithFetch = EventSourceInit & {
-      fetch?: (input: Request | URL | string, init?: RequestInit) => Promise<Response>;
-    };
-    transport = new SSEClientTransport(new URL(settings.mcpUrl), {
-      requestInit: { headers: headers || undefined },
-      eventSourceInit: {
-        async fetch(input: Request | URL | string, init?: RequestInit) {
-          const nextHeaders = new Headers({ ...(init?.headers || {}), ...headers });
-          return fetch(input, { ...init, headers: nextHeaders });
-        },
-      } as EventSourceInitWithFetch,
-    });
-  } else {
-    transport = new StreamableHTTPClientTransport(new URL(settings.mcpUrl), {
-      requestInit: { headers: headers || undefined },
-    });
-  }
+  const transport = new StreamableHTTPClientTransport(new URL(settings.mcpUrl), {
+    requestInit: { headers: headers || undefined },
+  });
 
   await mcpClient.connect(transport);
-  await updateToolsCache(await mcpClient.listTools());
+  updateToolsCache(await mcpClient.listTools());
 
   mcpClient.setNotificationHandler(LoggingMessageNotificationSchema, (notification) => {
     handleNotification(notification);
@@ -79,7 +62,7 @@ const createClient = async (
 
   mcpClient.setNotificationHandler(ToolListChangedNotificationSchema, async () => {
     console.debug('Received tools list changed, refreshing cache.');
-    await updateToolsCache(await mcpClient.listTools());
+    updateToolsCache(await mcpClient.listTools());
   });
 
   return mcpClient;
@@ -123,7 +106,7 @@ export const ensureToolsCache = async (
 ) => {
   const mcpClient = await getOrCreateClient(settings, headers);
   if (toolsCache.length === 0) {
-    await updateToolsCache(await mcpClient.listTools());
+    updateToolsCache(await mcpClient.listTools());
   }
 };
 

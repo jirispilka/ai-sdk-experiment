@@ -1,4 +1,4 @@
-export type McpTransportType = 'sse' | 'http' | 'http-streamable-json-response';
+export type McpTransportType = 'http' | 'http-streamable-json-response';
 
 export type Input = {
   modelName: string;

@@ -3,6 +3,9 @@ import type { Input, StandbyInput } from './types';
 
 export function processInput(originalInput: Partial<Input> | Partial<StandbyInput>): Input {
   let { mcpTransportType } = originalInput;
+  if (mcpTransportType === 'sse') {
+    throw new Error('SSE transport is no longer supported. Use Streamable HTTP.');
+  }
   if (mcpTransportType === 'http-streamable-json-response') {
     mcpTransportType = 'http';
   }
@@ -18,17 +21,10 @@ export function processInput(originalInput: Partial<Input> | Partial<StandbyInpu
     );
   }
 
-  if (input.mcpTransportType === 'http' && input.mcpUrl.includes('/sse')) {
-    throw new Error(
-      "MCP URL includes /sse path, but the transport is set to 'http'. This is very likely a mistake."
-    );
-  }
-
   if (input.mcpUrl.includes('/sse')) {
-    input.mcpTransportType = 'sse';
-  } else {
-    input.mcpTransportType = 'http';
+    throw new Error('SSE transport is no longer supported. Use a non-/sse MCP URL.');
   }
+  input.mcpTransportType = 'http';
 
   if (!input.headers) {
     input.headers = {};
