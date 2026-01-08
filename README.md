@@ -24,3 +24,4 @@ Open `http://localhost:3000`.
 
 - Tools are loaded from MCP and can be enabled/disabled in the prompt toolbar.
 - The chat route streams responses with tool calls and results.
+
