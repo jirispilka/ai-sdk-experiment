@@ -36,9 +36,9 @@ export async function GET() {
   });
 
   try {
-    const { tools } = await (client as {
+    const { tools } = (await (client as unknown as {
       listTools: () => Promise<McpListToolsResult>;
-    }).listTools();
+    }).listTools()) as McpListToolsResult;
     console.info(`[mcp] Loaded ${tools.length} MCP tools.`);
 
     const normalized = tools.map((tool) => ({

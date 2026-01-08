@@ -136,7 +136,7 @@ const ChatBotDemo = () => {
         const filtered = Object.fromEntries(
           Object.entries(merged).filter(([name]) => name in toolMap)
         );
-        setEnabledTools(filtered);
+        setEnabledTools(filtered as unknown as Record<string, boolean>);
       } catch {
         // Ignore tool loading errors to keep chat usable.
       }
