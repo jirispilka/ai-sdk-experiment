@@ -1,0 +1,9 @@
+{
+  "actorSpecification": 1,
+  "name": "ai-chatbot",
+  "title": "MCP Chatbot (Next.js)",
+  "description": "MCP-powered chat UI for Apify Actors",
+  "version": "0.1",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile"
+}

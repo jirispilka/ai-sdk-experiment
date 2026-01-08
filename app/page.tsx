@@ -110,7 +110,7 @@ const ChatBotDemo = () => {
 
     const loadTools = async () => {
       try {
-        const response = await fetch('/api/tools');
+        const response = await fetch('/tools');
         if (!response.ok) {
           return;
         }
